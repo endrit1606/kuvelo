@@ -6,7 +6,7 @@ Built so it does not affect Google PageSpeed: nothing is loaded while the page l
 
 - **Author:** Endrit Zejneli
 - **License:** [GPL-2.0-or-later](LICENSE)
-- **Requires:** WordPress 5.8+, PHP 7.4+
+- **Requires:** WordPress 6.2+, PHP 7.4+
 
 ## Features
 

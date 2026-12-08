@@ -1,10 +1,10 @@
 === OncePop – Country-Targeted Coupon Popup ===
 Contributors: endrit1606
 Tags: popup, coupon, geolocation, country, discount
-Requires at least: 5.8
-Tested up to: 7.1
+Requires at least: 6.2
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -93,5 +93,10 @@ Yes. Return a 2-letter country code from the `gcp_pre_country` filter and no ext
 
 == Changelog ==
 
+= 1.1.1 =
+* First public release on WordPress.org.
+* Database queries now pass the table name through $wpdb->prepare() (%i placeholder).
+* Requires WordPress 6.2 or later; tested up to WordPress 7.2.
+
 = 1.1.0 =
-* First public release.
+* First public release on GitHub.

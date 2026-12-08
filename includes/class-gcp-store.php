@@ -92,9 +92,8 @@ class GCP_Store {
 		if ( '' === $ip ) {
 			return null;
 		}
-		$table = self::table();
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- custom table, prepared value.
-		$row = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE ip_hash = %s", self::key( $ip ) ), ARRAY_A );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- custom table, values prepared.
+		$row = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE ip_hash = %s', self::table(), self::key( $ip ) ), ARRAY_A );
 		if ( ! is_array( $row ) ) {
 			return null;
 		}
@@ -121,13 +120,13 @@ class GCP_Store {
 		}
 		$now   = time();
 		$old   = $now - self::RL_WINDOW;
-		$table = self::table();
 		// Assignments run left to right: rl_count must be computed before rl_start changes.
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- own table name (prefix + constant); all values prepared.
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery -- custom table; table name and all values prepared.
 		$ok = $wpdb->query(
 			$wpdb->prepare(
-				"INSERT INTO {$table} (ip_hash, rl_start, rl_count, expires) VALUES (%s, %d, 1, %d)
-				ON DUPLICATE KEY UPDATE rl_count = IF(rl_start < %d, 1, rl_count + 1), rl_start = IF(rl_start < %d, %d, rl_start), expires = GREATEST(expires, %d)",
+				'INSERT INTO %i (ip_hash, rl_start, rl_count, expires) VALUES (%s, %d, 1, %d)
+				ON DUPLICATE KEY UPDATE rl_count = IF(rl_start < %d, 1, rl_count + 1), rl_start = IF(rl_start < %d, %d, rl_start), expires = GREATEST(expires, %d)',
+				self::table(),
 				self::key( $ip ),
 				$now,
 				$now + self::RL_WINDOW,
@@ -151,12 +150,12 @@ class GCP_Store {
 	public static function set_country( $ip, $country, $ttl ) {
 		global $wpdb;
 		$until = time() + (int) $ttl;
-		$table = self::table();
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- own table name (prefix + constant); all values prepared.
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery -- custom table; table name and all values prepared.
 		$wpdb->query(
 			$wpdb->prepare(
-				"INSERT INTO {$table} (ip_hash, country, geo_until, expires) VALUES (%s, %s, %d, %d)
-				ON DUPLICATE KEY UPDATE country = %s, geo_until = %d, expires = GREATEST(expires, %d)",
+				'INSERT INTO %i (ip_hash, country, geo_until, expires) VALUES (%s, %s, %d, %d)
+				ON DUPLICATE KEY UPDATE country = %s, geo_until = %d, expires = GREATEST(expires, %d)',
+				self::table(),
 				self::key( $ip ),
 				$country,
 				$until,
@@ -178,12 +177,12 @@ class GCP_Store {
 	 */
 	public static function mark_seen( $ip, $version, $until ) {
 		global $wpdb;
-		$table = self::table();
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- own table name (prefix + constant); all values prepared.
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery -- custom table; table name and all values prepared.
 		$wpdb->query(
 			$wpdb->prepare(
-				"INSERT INTO {$table} (ip_hash, seen_version, seen_until, expires) VALUES (%s, %d, %d, %d)
-				ON DUPLICATE KEY UPDATE seen_version = %d, seen_until = %d, expires = GREATEST(expires, %d)",
+				'INSERT INTO %i (ip_hash, seen_version, seen_until, expires) VALUES (%s, %d, %d, %d)
+				ON DUPLICATE KEY UPDATE seen_version = %d, seen_until = %d, expires = GREATEST(expires, %d)',
+				self::table(),
 				self::key( $ip ),
 				$version,
 				$until,
@@ -201,9 +200,8 @@ class GCP_Store {
 	 */
 	public static function clear_geo() {
 		global $wpdb;
-		$table = self::table();
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- custom table, no user input.
-		$wpdb->query( "UPDATE {$table} SET country = '', geo_until = 0" );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- custom table, table name prepared.
+		$wpdb->query( $wpdb->prepare( "UPDATE %i SET country = '', geo_until = 0", self::table() ) );
 	}
 
 	/**
@@ -211,9 +209,8 @@ class GCP_Store {
 	 */
 	public static function cleanup() {
 		global $wpdb;
-		$table = self::table();
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- custom table, prepared value.
-		$wpdb->query( $wpdb->prepare( "DELETE FROM {$table} WHERE expires < %d", time() ) );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- custom table, values prepared.
+		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE expires < %d', self::table(), time() ) );
 	}
 
 	/**
@@ -221,8 +218,7 @@ class GCP_Store {
 	 */
 	public static function drop() {
 		global $wpdb;
-		$table = self::table();
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.SchemaChange -- uninstall.
-		$wpdb->query( "DROP TABLE IF EXISTS {$table}" );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.DirectDatabaseQuery.SchemaChange -- uninstall, table name prepared.
+		$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', self::table() ) );
 	}
 }

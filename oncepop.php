@@ -3,8 +3,8 @@
  * Plugin Name:       OncePop – Country-Targeted Coupon Popup
  * Plugin URI:        https://github.com/endrit1606/oncepop
  * Description:       Shows an image popup (e.g. "You earned a coupon code") once per visitor, with country targeting by IP. Works on WordPress pages and on static .html pages via an embed snippet.
- * Version:           1.1.0
- * Requires at least: 5.8
+ * Version:           1.1.1
+ * Requires at least: 6.2
  * Requires PHP:      7.4
  * Author:            Endrit Zejneli
  * Author URI:        https://github.com/endrit1606
@@ -31,7 +31,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'GCP_VERSION', '1.1.0' );
+define( 'GCP_VERSION', '1.1.1' );
 define( 'GCP_FILE', __FILE__ );
 define( 'GCP_DIR', plugin_dir_path( __FILE__ ) );
 define( 'GCP_URL', plugin_dir_url( __FILE__ ) );
