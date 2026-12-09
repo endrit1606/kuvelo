@@ -1,38 +1,38 @@
 /*!
- * OncePop v1.1.1 — front-end script.
- * Works on WordPress pages (config via window.GCP_CONFIG) and on static pages:
- *   <script src=".../gcp-popup.js" data-gcp-api="https://site/wp-json/gcp/v1/" defer></script>
+ * Kuvelo v1.2.0 — front-end script.
+ * Works on WordPress pages (config via window.KUVELO_CONFIG) and on static pages:
+ *   <script src=".../kuvelo-popup.js" data-kuvelo-api="https://site/wp-json/kuvelo/v1/" defer></script>
  */
 (function () {
 	'use strict';
 
-	if (window.__gcpPopupLoaded) {
+	if (window.__kuveloPopupLoaded) {
 		return;
 	}
-	window.__gcpPopupLoaded = true;
+	window.__kuveloPopupLoaded = true;
 
-	var KEY = 'gcp_popup_v1';
-	var COOKIE = 'gcp_popup';
+	var KEY = 'kuvelo_popup_v1';
+	var COOKIE = 'kuvelo_popup';
 	var HOUR = 3600000;
 	var DAY = 86400000;
 
 	/* ---------- configuration ---------- */
 
-	var script = document.currentScript || document.querySelector('script[data-gcp-api]');
+	var script = document.currentScript || document.querySelector('script[data-kuvelo-api]');
 	var cfg = {};
-	if (window.GCP_CONFIG && typeof window.GCP_CONFIG === 'object') {
-		cfg = window.GCP_CONFIG;
+	if (window.KUVELO_CONFIG && typeof window.KUVELO_CONFIG === 'object') {
+		cfg = window.KUVELO_CONFIG;
 	}
-	if (script && script.getAttribute('data-gcp-api')) {
-		cfg = { api: script.getAttribute('data-gcp-api') };
-		if (script.hasAttribute('data-gcp-quiet')) { cfg.quiet = parseInt(script.getAttribute('data-gcp-quiet'), 10); }
-		if (script.hasAttribute('data-gcp-lazy')) {
+	if (script && script.getAttribute('data-kuvelo-api')) {
+		cfg = { api: script.getAttribute('data-kuvelo-api') };
+		if (script.hasAttribute('data-kuvelo-quiet')) { cfg.quiet = parseInt(script.getAttribute('data-kuvelo-quiet'), 10); }
+		if (script.hasAttribute('data-kuvelo-lazy')) {
 			// Injected by the static-page snippet, which already waited after "load".
 			cfg.lazy = 1;
-			cfg.loadAt = parseInt(script.getAttribute('data-gcp-lazy'), 10) || Date.now();
+			cfg.loadAt = parseInt(script.getAttribute('data-kuvelo-lazy'), 10) || Date.now();
 		}
 	}
-	// Quiet period after page load before any network work (keeps PageSpeed metrics untouched).
+	// Quiet period after page load before any network work, so the popup never competes with the page's own loading.
 	var QUIET = typeof cfg.quiet === 'number' && isFinite(cfg.quiet) ? Math.max(0, Math.min(10000, cfg.quiet)) : 3000;
 
 	function apiUrl(path, params) {
@@ -127,7 +127,7 @@
 		'*,*::before,*::after{box-sizing:border-box}',
 		'.ov{position:fixed;top:0;right:0;bottom:0;left:0;display:flex;align-items:center;justify-content:center;',
 		'padding:calc(16px + env(safe-area-inset-top,0px)) calc(16px + env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) calc(16px + env(safe-area-inset-left,0px));',
-		'background:rgba(0,0,0,var(--gcp-op,.75));opacity:0;transition:opacity .25s ease;overscroll-behavior:contain;-webkit-tap-highlight-color:transparent;',
+		'background:rgba(0,0,0,var(--kuvelo-op,.75));opacity:0;transition:opacity .25s ease;overscroll-behavior:contain;-webkit-tap-highlight-color:transparent;',
 		'font:400 15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#111;direction:ltr;text-align:left}',
 		'.ov.open{opacity:1}',
 		'.dlg{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;max-width:100%;max-height:100%;outline:none;transform:translateY(8px) scale(.97);transition:transform .25s ease}',
@@ -195,7 +195,7 @@
 		var maxW = num(st.maxWidth, 200, 1600, 600);
 
 		var host = document.createElement('div');
-		host.setAttribute('data-gcp-popup', '');
+		host.setAttribute('data-kuvelo-popup', '');
 		var hs = host.style;
 		hs.setProperty('all', 'initial', 'important');
 		hs.setProperty('position', 'fixed', 'important');
@@ -211,7 +211,7 @@
 
 		var ov = document.createElement('div');
 		ov.className = 'ov';
-		ov.style.setProperty('--gcp-op', String(num(st.opacity, 30, 95, 75) / 100));
+		ov.style.setProperty('--kuvelo-op', String(num(st.opacity, 30, 95, 75) / 100));
 
 		var dlg = document.createElement('div');
 		dlg.className = 'dlg';
@@ -574,11 +574,11 @@
 		if (window.top !== window.self && !cfg.allowInFrame) { return; }
 		if (cfg.manual) { return; }
 		var ua = navigator.userAgent || '';
-		var preview = getParam('gcp_preview') === '1' && cfg.nonce;
-		if (!preview && /bot|crawl|spider|slurp|lighthouse|pagespeed|gtmetrix|pingdom|headlesschrome|phantomjs|ptst/i.test(ua) && !/cubot/i.test(ua)) { return; }
+		var preview = getParam('kuvelo_preview') === '1' && cfg.nonce;
+		if (!preview && /bot|crawl|spider|slurp/i.test(ua) && !/cubot/i.test(ua)) { return; }
 
 		if (preview) {
-			runPreview(getParam('gcp_country'));
+			runPreview(getParam('kuvelo_country'));
 			return;
 		}
 
@@ -611,7 +611,7 @@
 		}).catch(function () { /* network problems: stay silent, retry on next page view */ });
 	}
 
-	window.GCPopup = {
+	window.KuveloPopup = {
 		/** Shows the popup for admins (preview), ignoring "already seen". */
 		preview: runPreview,
 		/** Forget that this browser has seen the popup (for testing). */

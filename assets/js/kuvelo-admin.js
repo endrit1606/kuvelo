@@ -1,16 +1,16 @@
-/* OncePop — admin page. */
+/* Kuvelo — admin page. */
 (function ($) {
 	'use strict';
-	var L = window.GCP_ADMIN || {};
+	var L = window.KUVELO_ADMIN || {};
 
 	$(function () {
 		/* Image picker */
 		var frame = null;
-		var $id = $('#gcp-image-id');
-		var $prev = $('#gcp-image-preview');
-		var $remove = $('#gcp-image-remove');
+		var $id = $('#kuvelo-image-id');
+		var $prev = $('#kuvelo-image-preview');
+		var $remove = $('#kuvelo-image-remove');
 
-		$('#gcp-image-choose').on('click', function (e) {
+		$('#kuvelo-image-choose').on('click', function (e) {
 			e.preventDefault();
 			if (!window.wp || !wp.media) { return; }
 			if (!frame) {
@@ -38,19 +38,19 @@
 		});
 
 		/* Countries: search + chips */
-		var $list = $('#gcp-countries');
-		var $chips = $('#gcp-chips');
+		var $list = $('#kuvelo-countries');
+		var $chips = $('#kuvelo-chips');
 
 		function renderChips() {
 			$chips.empty();
 			var $checked = $list.find('input:checked');
 			if (!$checked.length) {
-				$chips.append($('<span class="gcp-muted"/>').text(L.noneChosen));
+				$chips.append($('<span class="kuvelo-muted"/>').text(L.noneChosen));
 				return;
 			}
 			$checked.each(function () {
 				var input = this;
-				var $chip = $('<button type="button" class="gcp-chip"/>');
+				var $chip = $('<button type="button" class="kuvelo-chip"/>');
 				$chip.text($(input).data('label') + ' (' + input.value + ')');
 				$chip.append($('<span aria-hidden="true"> ×</span>'));
 				$chip.on('click', function () {
@@ -63,7 +63,7 @@
 		$list.on('change', 'input', renderChips);
 		renderChips();
 
-		$('#gcp-country-search').on('input', function () {
+		$('#kuvelo-country-search').on('input', function () {
 			var q = String(this.value || '').toLowerCase().trim();
 			$list.children('label').each(function () {
 				var name = String($(this).data('name') || '');
@@ -74,11 +74,11 @@
 		});
 
 		/* Opacity output */
-		$('#gcp-op').on('input', function () { $('#gcp-op-out').text(this.value); });
+		$('#kuvelo-op').on('input', function () { $('#kuvelo-op-out').text(this.value); });
 
 		/* Copy embed snippet */
-		$('#gcp-copy-snippet').on('click', function () {
-			var ta = document.getElementById('gcp-snippet');
+		$('#kuvelo-copy-snippet').on('click', function () {
+			var ta = document.getElementById('kuvelo-snippet');
 			var $b = $(this);
 			var done = function () {
 				var t = $b.text();
@@ -95,17 +95,17 @@
 		});
 
 		/* Confirm buttons */
-		$('.gcp-confirm').on('click', function (e) {
+		$('.kuvelo-confirm').on('click', function (e) {
 			if (!window.confirm($(this).data('confirm'))) { e.preventDefault(); }
 		});
 
 		/* Live preview */
-		var $res = $('#gcp-preview-result');
-		$('#gcp-preview-btn').on('click', function () {
-			if (!window.GCPopup) { return; }
-			var country = $('#gcp-preview-country').val();
+		var $res = $('#kuvelo-preview-result');
+		$('#kuvelo-preview-btn').on('click', function () {
+			if (!window.KuveloPopup) { return; }
+			var country = $('#kuvelo-preview-country').val();
 			$res.removeClass('is-yes is-no').addClass('is-visible').text(L.previewWait);
-			window.GCPopup.preview(country).then(function (r) {
+			window.KuveloPopup.preview(country).then(function (r) {
 				var where = (r.country || '?') + (r.source ? ' [' + r.source + ']' : '');
 				if (r.show) {
 					$res.addClass('is-yes').text(L.previewYes + ' — ' + where);

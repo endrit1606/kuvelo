@@ -1,0 +1,49 @@
+.kuvelo-wrap { max-width: 1000px; }
+.kuvelo-card { background: #fff; border: 1px solid #dcdcde; border-radius: 8px; padding: 4px 20px 12px; margin: 16px 0; }
+.kuvelo-card h2 { margin: 16px 0 4px; }
+.kuvelo-card h3 { margin: 20px 0 8px; font-size: 14px; }
+.kuvelo-muted { color: #646970; }
+.kuvelo-status { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding: 12px 16px; border-radius: 8px; margin: 14px 0; border: 1px solid; }
+.kuvelo-status.is-on { background: #edfaef; border-color: #00a32a; }
+.kuvelo-status.is-off { background: #f6f7f7; border-color: #c3c4c7; }
+
+/* Toggle switch */
+.kuvelo-switch { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; position: relative; }
+.kuvelo-switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.kuvelo-slider { width: 46px; height: 26px; background: #c3c4c7; border-radius: 26px; position: relative; transition: background .2s; flex: 0 0 auto; }
+.kuvelo-slider::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform .2s; box-shadow: 0 1px 3px rgba(0,0,0,.3); }
+.kuvelo-switch input:checked + .kuvelo-slider { background: #00a32a; }
+.kuvelo-switch input:checked + .kuvelo-slider::after { transform: translateX(20px); }
+.kuvelo-switch input:focus-visible + .kuvelo-slider { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #2271b1; }
+
+.kuvelo-image-preview { display: none; max-width: 320px; border: 1px solid #dcdcde; border-radius: 6px; padding: 6px; background: #f6f7f7; }
+.kuvelo-image-preview.has-image { display: block; }
+.kuvelo-image-preview img { display: block; max-width: 100%; height: auto; }
+
+.kuvelo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px 16px; }
+.kuvelo-grid label { display: flex; flex-direction: column; gap: 4px; }
+.kuvelo-grid input { width: 100%; }
+
+.kuvelo-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; min-height: 28px; align-items: center; }
+.kuvelo-chip { border: 1px solid #2271b1; background: #f0f6fc; color: #135e96; border-radius: 14px; padding: 3px 10px; cursor: pointer; font-size: 13px; line-height: 1.6; }
+.kuvelo-chip:hover { background: #2271b1; color: #fff; }
+.kuvelo-countries { margin-top: 8px; max-height: 260px; overflow: auto; border: 1px solid #dcdcde; border-radius: 6px; padding: 6px 10px; columns: 3 220px; background: #fbfbfb; }
+.kuvelo-countries label { display: block; padding: 3px 0; break-inside: avoid; }
+.kuvelo-countries label[hidden] { display: none; }
+.kuvelo-code { color: #8c8f94; font-size: 11px; }
+
+.kuvelo-snippet { display: flex; gap: 8px; align-items: flex-start; }
+.kuvelo-snippet textarea { font-size: 12px; }
+.kuvelo-inline { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.kuvelo-inline form { margin: 0; }
+.kuvelo-result { display: none; padding: 8px 12px; border-radius: 6px; background: #f6f7f7; border-left: 4px solid #2271b1; }
+.kuvelo-result.is-visible { display: block; }
+.kuvelo-result.is-yes { border-left-color: #00a32a; }
+.kuvelo-result.is-no { border-left-color: #d63638; }
+.kuvelo-yes { color: #008a20; font-weight: 600; }
+.kuvelo-no { color: #d63638; font-weight: 600; }
+
+@media (max-width: 782px) {
+	.kuvelo-snippet { flex-direction: column; }
+	.kuvelo-countries { columns: 1; }
+}

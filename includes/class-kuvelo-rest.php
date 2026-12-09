@@ -5,7 +5,7 @@
  * The coupon/image data is only returned after the server-side country check,
  * so visitors in excluded countries never receive it — not even in page source.
  *
- * @package OncePop
+ * @package Kuvelo
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -15,9 +15,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * REST controller.
  */
-class GCP_REST {
+class Kuvelo_REST {
 
-	const NS = 'gcp/v1';
+	const NS = 'kuvelo/v1';
 
 	/**
 	 * Hooks.
@@ -67,7 +67,7 @@ class GCP_REST {
 					'country' => array(
 						'type'              => 'string',
 						'default'           => '',
-						'sanitize_callback' => array( 'GCP_Geo', 'clean_code' ),
+						'sanitize_callback' => array( 'Kuvelo_Geo', 'clean_code' ),
 					),
 				),
 			)
@@ -80,10 +80,10 @@ class GCP_REST {
 	 * @return string[]
 	 */
 	public static function allowed_origins() {
-		$s       = GCP_Settings::get();
+		$s       = Kuvelo_Settings::get();
 		$origins = array();
 		foreach ( array( home_url( '/' ), site_url( '/' ) ) as $url ) {
-			$o = GCP_Settings::normalize_origin( $url );
+			$o = Kuvelo_Settings::normalize_origin( $url );
 			if ( $o ) {
 				$host      = (string) wp_parse_url( $o, PHP_URL_HOST );
 				$port      = wp_parse_url( $o, PHP_URL_PORT );
@@ -98,7 +98,7 @@ class GCP_REST {
 		foreach ( preg_split( '/\s+/', (string) $s['allowed_origins'], -1, PREG_SPLIT_NO_EMPTY ) as $o ) {
 			$origins[] = $o;
 		}
-		return array_values( array_unique( (array) apply_filters( 'gcp_allowed_origins', $origins ) ) );
+		return array_values( array_unique( (array) apply_filters( 'kuvelo_allowed_origins', $origins ) ) );
 	}
 
 	/**
@@ -112,7 +112,7 @@ class GCP_REST {
 		if ( '' === $raw ) {
 			return '';
 		}
-		$norm = GCP_Settings::normalize_origin( $raw );
+		$norm = Kuvelo_Settings::normalize_origin( $raw );
 		return ( '' === $norm || 'null' === strtolower( $raw ) ) ? null : $norm;
 	}
 
@@ -167,7 +167,7 @@ class GCP_REST {
 		if ( ! self::origin_ok( $request ) ) {
 			return self::deny( 'origin', 403 );
 		}
-		$s   = GCP_Settings::get();
+		$s   = Kuvelo_Settings::get();
 		$res = new WP_REST_Response(
 			array(
 				'enabled' => (bool) $s['enabled'] && $s['image_id'] > 0,
@@ -202,7 +202,7 @@ class GCP_REST {
 	}
 
 	/**
-	 * Crawlers, SEO/speed testers (PageSpeed Insights / Lighthouse, GTmetrix…).
+	 * Search-engine, social-preview and SEO crawlers (Googlebot, Bingbot, Facebook, Semrush, Ahrefs…).
 	 * They are not real visitors: no popup, no geo lookup, no DB writes.
 	 *
 	 * @param WP_REST_Request $request Request.
@@ -213,13 +213,13 @@ class GCP_REST {
 		if ( '' === $ua ) {
 			return true;
 		}
-		$bot = (bool) preg_match( '/bot|crawl|spider|slurp|lighthouse|pagespeed|gtmetrix|pingdom|headlesschrome|phantomjs|ptst|facebookexternalhit|bingpreview|mediapartners|semrush|ahrefs/i', $ua )
+		$bot = (bool) preg_match( '/bot|crawl|spider|slurp|facebookexternalhit|bingpreview|mediapartners|semrush|ahrefs/i', $ua )
 			&& ! preg_match( '/cubot/i', $ua ); // "Cubot" is a phone brand.
-		return (bool) apply_filters( 'gcp_is_bot', $bot, $ua );
+		return (bool) apply_filters( 'kuvelo_is_bot', $bot, $ua );
 	}
 
 	/**
-	 * Whether the visitor is over the rate limit (row from GCP_Store::hit()).
+	 * Whether the visitor is over the rate limit (row from Kuvelo_Store::hit()).
 	 *
 	 * @param array|null $row   Visitor row.
 	 * @param int        $limit Max requests per 10 minutes.
@@ -251,7 +251,7 @@ class GCP_REST {
 	 * @return WP_REST_Response
 	 */
 	public static function seen( $request ) {
-		$s = GCP_Settings::get();
+		$s = Kuvelo_Settings::get();
 		if ( ! self::origin_ok( $request ) ) {
 			return self::deny( 'origin', 403 );
 		}
@@ -260,13 +260,13 @@ class GCP_REST {
 		if ( ! $s['enabled'] || ! $s['per_ip'] || self::is_bot( $request ) ) {
 			return $res;
 		}
-		$client = GCP_Geo::client( $s );
-		$row    = GCP_Store::hit( $client['ip'] );
+		$client = Kuvelo_Geo::client( $s );
+		$row    = Kuvelo_Store::hit( $client['ip'] );
 		if ( self::over_limit( $row, (int) $s['rate_limit'] ) ) {
 			return self::deny( 'rate', 429 );
 		}
 		if ( '' !== $client['ip'] ) {
-			GCP_Store::mark_seen( $client['ip'], (int) $s['version'], time() + self::ip_lock_seconds( $s ) );
+			Kuvelo_Store::mark_seen( $client['ip'], (int) $s['version'], time() + self::ip_lock_seconds( $s ) );
 		}
 		return $res;
 	}
@@ -324,17 +324,17 @@ class GCP_REST {
 	 * @return WP_REST_Response
 	 */
 	public static function popup( $request ) {
-		$s       = GCP_Settings::get();
+		$s       = Kuvelo_Settings::get();
 		$preview = (bool) $request->get_param( 'preview' );
 
 		if ( $preview ) {
 			if ( ! current_user_can( 'manage_options' ) ) {
 				return self::deny( 'forbidden', 403 );
 			}
-			$geo     = GCP_Geo::visitor_country( $s );
+			$geo     = Kuvelo_Geo::visitor_country( $s );
 			$forced  = (string) $request->get_param( 'country' );
 			$country = '' !== $forced ? $forced : $geo['country'];
-			$allowed = GCP_Geo::allowed( $country, $s );
+			$allowed = Kuvelo_Geo::allowed( $country, $s );
 			$debug   = array(
 				'preview' => true,
 				'country' => $country,
@@ -363,8 +363,8 @@ class GCP_REST {
 			return self::deny( 'bot' );
 		}
 
-		$client = GCP_Geo::client( $s );
-		$row    = GCP_Store::hit( $client['ip'] );
+		$client = Kuvelo_Geo::client( $s );
+		$row    = Kuvelo_Store::hit( $client['ip'] );
 		if ( self::over_limit( $row, (int) $s['rate_limit'] ) ) {
 			return self::deny( 'rate', 429 );
 		}
@@ -374,8 +374,8 @@ class GCP_REST {
 			return self::deny( 'seen' );
 		}
 
-		$geo = GCP_Geo::visitor_country( $s, $row );
-		if ( ! GCP_Geo::allowed( $geo['country'], $s ) ) {
+		$geo = Kuvelo_Geo::visitor_country( $s, $row );
+		if ( ! Kuvelo_Geo::allowed( $geo['country'], $s ) ) {
 			return self::deny( '' === $geo['country'] ? 'unknown' : 'country' );
 		}
 

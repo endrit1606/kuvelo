@@ -2,7 +2,7 @@
 /**
  * ISO 3166-1 alpha-2 country list (plus XK for Kosovo, as used by geo-IP providers).
  *
- * @package OncePop
+ * @package Kuvelo
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @return array<string,string>
  */
-function gcp_countries() {
+function kuvelo_countries() {
 	return array(
 		'AF' => 'Afghanistan',
 		'AL' => 'Albania',

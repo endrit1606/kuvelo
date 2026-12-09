@@ -9,7 +9,7 @@
  * Each API call costs at most 1 write + 1 indexed read. Expired rows are
  * removed by a daily cron job.
  *
- * @package OncePop
+ * @package Kuvelo
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -19,10 +19,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Visitor store.
  */
-class GCP_Store {
+class Kuvelo_Store {
 
 	const DB_VERSION = '1';
-	const CRON_HOOK  = 'gcp_daily_cleanup';
+	const CRON_HOOK  = 'kuvelo_daily_cleanup';
 	const RL_WINDOW  = 600; // Rate-limit window: 10 minutes.
 
 	/**
@@ -32,7 +32,7 @@ class GCP_Store {
 	 */
 	public static function table() {
 		global $wpdb;
-		return $wpdb->prefix . 'gcp_visitors';
+		return $wpdb->prefix . 'kuvelo_visitors';
 	}
 
 	/**
@@ -56,14 +56,14 @@ class GCP_Store {
   KEY expires (expires)
 ) {$charset};";
 		dbDelta( $sql );
-		update_option( 'gcp_db_version', self::DB_VERSION, true );
+		update_option( 'kuvelo_db_version', self::DB_VERSION, true );
 	}
 
 	/**
 	 * Installs if the plugin was updated by uploading files (no activation hook).
 	 */
 	public static function maybe_install() {
-		if ( self::DB_VERSION !== get_option( 'gcp_db_version' ) ) {
+		if ( self::DB_VERSION !== get_option( 'kuvelo_db_version' ) ) {
 			self::install();
 		}
 		if ( ! wp_next_scheduled( self::CRON_HOOK ) ) {

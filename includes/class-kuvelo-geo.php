@@ -8,7 +8,7 @@
  *   from a proxy listed by the admin. Otherwise anyone could fake their country.
  * - Raw IPs are never stored; cache keys are salted HMACs.
  *
- * @package OncePop
+ * @package Kuvelo
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -18,11 +18,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Geo helper.
  */
-class GCP_Geo {
+class Kuvelo_Geo {
 
 	/**
 	 * Published Cloudflare edge ranges (https://www.cloudflare.com/ips/).
-	 * Filterable through `gcp_cloudflare_ranges`.
+	 * Filterable through `kuvelo_cloudflare_ranges`.
 	 *
 	 * @return string[]
 	 */
@@ -51,7 +51,7 @@ class GCP_Geo {
 			'2a06:98c0::/29',
 			'2c0f:f248::/32',
 		);
-		return (array) apply_filters( 'gcp_cloudflare_ranges', $ranges );
+		return (array) apply_filters( 'kuvelo_cloudflare_ranges', $ranges );
 	}
 
 	/**
@@ -175,7 +175,7 @@ class GCP_Geo {
 	 * @return array{ip:string, via_cloudflare:bool}
 	 */
 	public static function client( $settings = null ) {
-		$settings = $settings ? $settings : GCP_Settings::get();
+		$settings = $settings ? $settings : Kuvelo_Settings::get();
 		$remote   = self::normalize_ip( self::server( 'REMOTE_ADDR' ) );
 		$cf_on    = ! empty( $settings['trust_cloudflare'] );
 		$cf       = $cf_on ? self::cloudflare_ranges() : array();
@@ -256,7 +256,7 @@ class GCP_Geo {
 	 * @return array{country:string, source:string, ip:string}
 	 */
 	public static function visitor_country( $settings = null, $row = null ) {
-		$settings = $settings ? $settings : GCP_Settings::get();
+		$settings = $settings ? $settings : Kuvelo_Settings::get();
 		$client   = self::client( $settings );
 		$ip       = $client['ip'];
 
@@ -264,7 +264,7 @@ class GCP_Geo {
 		 * Short-circuit the lookup (e.g. with your own GeoIP database).
 		 * Return a 2-letter code to use it, or null to continue.
 		 */
-		$pre = apply_filters( 'gcp_pre_country', null, $ip );
+		$pre = apply_filters( 'kuvelo_pre_country', null, $ip );
 		if ( null !== $pre ) {
 			return array(
 				'country' => self::clean_code( $pre ),
@@ -320,7 +320,7 @@ class GCP_Geo {
 		}
 
 		if ( null === $row ) {
-			$row = GCP_Store::get( $ip );
+			$row = Kuvelo_Store::get( $ip );
 		}
 		if ( $row && $row['geo_until'] > time() && '' !== $row['country'] ) {
 			$source = 'cache';
@@ -328,24 +328,24 @@ class GCP_Geo {
 		}
 
 		foreach ( self::providers( $settings ) as $name => $provider ) {
-			if ( get_transient( 'gcp_down_' . $name ) ) {
+			if ( get_transient( 'kuvelo_down_' . $name ) ) {
 				continue;
 			}
 			$down = false;
 			$code = self::request( sprintf( $provider['url'], rawurlencode( $ip ) ), $provider['parse'], $down );
 			if ( '' !== $code ) {
-				GCP_Store::set_country( $ip, $code, 7 * DAY_IN_SECONDS );
+				Kuvelo_Store::set_country( $ip, $code, 7 * DAY_IN_SECONDS );
 				$source = $name;
 				return $code;
 			}
 			if ( $down ) {
 				// Provider unreachable / overloaded: skip it for 5 minutes so visitors don't wait on it.
-				set_transient( 'gcp_down_' . $name, 1, 5 * MINUTE_IN_SECONDS );
+				set_transient( 'kuvelo_down_' . $name, 1, 5 * MINUTE_IN_SECONDS );
 			}
 		}
 
 		// Remember the failure briefly to avoid hammering providers.
-		GCP_Store::set_country( $ip, '--', HOUR_IN_SECONDS );
+		Kuvelo_Store::set_country( $ip, '--', HOUR_IN_SECONDS );
 		$source = 'failed';
 		return '';
 	}
@@ -367,27 +367,20 @@ class GCP_Geo {
 				},
 			);
 		}
-		$providers['country.is'] = array(
-			'url'   => 'https://api.country.is/%s',
-			'parse' => static function ( $body ) {
-				$j = json_decode( $body, true );
-				return is_array( $j ) && isset( $j['country'] ) ? $j['country'] : '';
-			},
-		);
-		$providers['ipapi.co']   = array(
+		$providers['ipapi.co']  = array(
 			'url'   => 'https://ipapi.co/%s/country/',
 			'parse' => static function ( $body ) {
 				return trim( $body );
 			},
 		);
-		$providers['freeipapi']  = array(
-			'url'   => 'https://freeipapi.com/api/json/%s',
+		$providers['freeipapi'] = array(
+			'url'   => 'https://free.freeipapi.com/api/v1/json/%s',
 			'parse' => static function ( $body ) {
 				$j = json_decode( $body, true );
 				return is_array( $j ) && isset( $j['countryCode'] ) ? $j['countryCode'] : '';
 			},
 		);
-		return (array) apply_filters( 'gcp_geo_providers', $providers, $settings );
+		return (array) apply_filters( 'kuvelo_geo_providers', $providers, $settings );
 	}
 
 	/**
@@ -405,7 +398,7 @@ class GCP_Geo {
 				'timeout'             => 2.5,
 				'redirection'         => 0,
 				'limit_response_size' => 4096,
-				'user-agent'          => 'OncePop/' . GCP_VERSION . '; ' . home_url( '/' ),
+				'user-agent'          => 'Kuvelo/' . KUVELO_VERSION . '; ' . home_url( '/' ),
 				'headers'             => array( 'Accept' => 'application/json, text/plain' ),
 			)
 		);
@@ -441,9 +434,9 @@ class GCP_Geo {
 	 * Deletes all cached lookups and provider "down" flags.
 	 */
 	public static function clear_cache() {
-		GCP_Store::clear_geo();
-		foreach ( array_keys( self::providers( GCP_Settings::get() ) ) as $name ) {
-			delete_transient( 'gcp_down_' . $name );
+		Kuvelo_Store::clear_geo();
+		foreach ( array_keys( self::providers( Kuvelo_Settings::get() ) ) as $name ) {
+			delete_transient( 'kuvelo_down_' . $name );
 		}
 	}
 }

@@ -2,7 +2,7 @@
 /**
  * Settings storage, defaults and sanitizing.
  *
- * @package OncePop
+ * @package Kuvelo
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Settings helper.
  */
-class GCP_Settings {
+class Kuvelo_Settings {
 
 	/**
 	 * Cached settings for the current request.
@@ -72,7 +72,7 @@ class GCP_Settings {
 	 */
 	public static function get() {
 		if ( null === self::$cache ) {
-			$stored      = get_option( GCP_OPTION, array() );
+			$stored      = get_option( KUVELO_OPTION, array() );
 			self::$cache = wp_parse_args( is_array( $stored ) ? $stored : array(), self::defaults() );
 		}
 		return self::$cache;
@@ -94,7 +94,7 @@ class GCP_Settings {
 		$s                    = self::get();
 		self::$forced_version = absint( $s['version'] ) + 1;
 		$s['version']         = self::$forced_version;
-		update_option( GCP_OPTION, $s, false );
+		update_option( KUVELO_OPTION, $s, false );
 		self::$forced_version = null;
 		self::flush();
 		return (int) self::get()['version'];
@@ -157,7 +157,7 @@ class GCP_Settings {
 		$keep  = array();
 		foreach ( $lines as $line ) {
 			$line = trim( $line );
-			if ( '' !== $line && GCP_Geo::is_valid_cidr( $line ) ) {
+			if ( '' !== $line && Kuvelo_Geo::is_valid_cidr( $line ) ) {
 				$keep[] = $line;
 			}
 		}
@@ -250,7 +250,7 @@ class GCP_Settings {
 		$out['mode']           = ( isset( $in['mode'] ) && 'include' === $in['mode'] ) ? 'include' : 'exclude';
 		$out['unknown_action'] = ( isset( $in['unknown_action'] ) && 'show' === $in['unknown_action'] ) ? 'show' : 'hide';
 
-		$valid     = gcp_countries();
+		$valid     = kuvelo_countries();
 		$countries = array();
 		if ( isset( $in['countries'] ) && is_array( $in['countries'] ) ) {
 			foreach ( $in['countries'] as $code ) {

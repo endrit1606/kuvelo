@@ -2,5 +2,5 @@
 /**
  * Silence is golden.
  *
- * @package OncePop
+ * @package Kuvelo
  */
